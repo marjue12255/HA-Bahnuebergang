@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DB API Marketplace",
+        "description": "Client-ID und API-Key (Client Secret) deiner Application im DB API Marketplace. Die Application muss **OpenBoards** abonniert haben, für die Bahnhofssuche zusätzlich **OpenStation**.",
+        "data": {
+          "client_id": "Client-ID",
+          "api_key": "API-Key"
+        }
+      },
+      "station_a": {
+        "title": "Bahnhof A",
+        "description": "Bahnhof auf der einen Seite des Bahnübergangs. Name suchen oder EVA-Nummer direkt eingeben.",
+        "data": {
+          "search": "Name oder EVA-Nummer"
+        }
+      },
+      "pick_a": {
+        "title": "Bahnhof A auswählen",
+        "data": {
+          "station": "Bahnhof"
+        }
+      },
+      "station_b": {
+        "title": "Bahnhof B",
+        "description": "Bahnhof auf der anderen Seite des Bahnübergangs. Name suchen oder EVA-Nummer direkt eingeben.",
+        "data": {
+          "search": "Name oder EVA-Nummer"
+        }
+      },
+      "pick_b": {
+        "title": "Bahnhof B auswählen",
+        "data": {
+          "station": "Bahnhof"
+        }
+      },
+      "details": {
+        "title": "Lage des Bahnübergangs",
+        "description": "Abstand des Bahnübergangs zu {a} (A) und {b} (B).",
+        "data": {
+          "km_a": "Abstand zu A",
+          "km_b": "Abstand zu B",
+          "title": "Name"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Zugangsdaten erneuern",
+        "description": "Die DB-API hat die Zugangsdaten abgelehnt.",
+        "data": {
+          "client_id": "Client-ID",
+          "api_key": "API-Key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Zugangsdaten abgelehnt. Ist OpenBoards für die Application abonniert?",
+      "openstation_auth": "Bahnhofssuche abgelehnt. OpenStation abonnieren oder EVA-Nummer direkt eingeben.",
+      "cannot_connect": "DB-API nicht erreichbar.",
+      "no_results": "Kein Bahnhof gefunden."
+    },
+    "abort": {
+      "already_configured": "Dieser Bahnübergang ist bereits eingerichtet.",
+      "same_station": "Bahnhof A und B dürfen nicht gleich sein.",
+      "reauth_successful": "Zugangsdaten aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "km_a": "Abstand zu A",
+          "km_b": "Abstand zu B",
+          "scan_interval": "Abfrageintervall",
+          "horizon": "Suchhorizont"
+        },
+        "data_description": {
+          "scan_interval": "Minuten zwischen zwei API-Abfragen (4 Requests je Abfrage). Der Countdown läuft unabhängig davon.",
+          "horizon": "So weit voraus wird nach Zügen gesucht."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_crossing": {
+        "name": "Nächste Durchfahrt"
+      },
+      "minutes": {
+        "name": "Minuten bis Durchfahrt"
+      },
+      "status": {
+        "name": "Durchfahrt Status",
+        "state": {
+          "P": "Planmäßig",
+          "K": "Korrigiert"
+        }
+      }
+    }
+  }
+}

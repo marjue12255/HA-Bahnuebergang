@@ -1,0 +1,116 @@
+blueprint:
+  name: Bahnübergang → AWTRIX Countdown
+  description: >-
+    Zeigt die Minuten bis zur nächsten Zugdurchfahrt auf einer Ulanzi-/AWTRIX-Uhr
+    (Custom App per HTTP PUT). Farbe je nach Restzeit, "--" wenn kein Zug im Suchzeitraum.
+
+
+    Voraussetzung: ein rest_command in der configuration.yaml (siehe README):
+
+    ```yaml
+
+    rest_command:
+      awtrix_push:
+        url: "{{ url }}"
+        method: put
+        content_type: "application/json"
+        payload: '{"text": {{ text | to_json }}, "textColor": {{ color | to_json }}}'
+    ```
+  domain: automation
+  source_url: https://github.com/marjue12255/HA-Bahnuebergang/blob/main/blueprints/automation/bahnuebergang/awtrix_countdown.yaml
+  input:
+    minutes_sensor:
+      name: Minuten-Sensor
+      description: Sensor "Minuten bis Durchfahrt" der Bahnübergang-Integration.
+      selector:
+        entity:
+          filter:
+            - integration: bahnuebergang
+              domain: sensor
+    awtrix_url:
+      name: AWTRIX-URL
+      description: URL der Custom App, z.B. http://192.168.20.22/api/v1/apps/pushed/train1
+      selector:
+        text:
+          type: url
+    rest_command:
+      name: rest_command-Aktion
+      default: rest_command.awtrix_push
+      selector:
+        text:
+    red_max:
+      name: Rot bis einschließlich
+      default: 5
+      selector:
+        number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
+    yellow_max:
+      name: Gelb bis einschließlich
+      default: 10
+      selector:
+        number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
+    green_min:
+      name: Grün ab
+      description: Zwischen "Gelb bis" und "Grün ab" wird die neutrale Farbe verwendet.
+      default: 16
+      selector:
+        number: {min: 0, max: 240, unit_of_measurement: min, mode: box}
+    color_red:
+      name: Farbe rot
+      default: "#FF0000"
+      selector: {text: {}}
+    color_yellow:
+      name: Farbe gelb
+      default: "#FFFF00"
+      selector: {text: {}}
+    color_neutral:
+      name: Farbe neutral
+      default: "#FFFFFF"
+      selector: {text: {}}
+    color_green:
+      name: Farbe grün
+      default: "#00FF00"
+      selector: {text: {}}
+    color_none:
+      name: Farbe "kein Zug"
+      default: "#808080"
+      selector: {text: {}}
+
+mode: queued
+max: 2
+
+triggers:
+  - trigger: state
+    entity_id: !input minutes_sensor
+  - trigger: homeassistant
+    event: start
+  # regelmäßig erneut senden, falls die Uhr neu gestartet wurde
+  - trigger: time_pattern
+    minutes: "/5"
+
+variables:
+  sensor: !input minutes_sensor
+  url: !input awtrix_url
+  red_max: !input red_max
+  yellow_max: !input yellow_max
+  green_min: !input green_min
+  c_red: !input color_red
+  c_yellow: !input color_yellow
+  c_neutral: !input color_neutral
+  c_green: !input color_green
+  c_none: !input color_none
+  minutes: "{{ states(sensor) }}"
+  has_train: "{{ minutes | is_number }}"
+  text: "{{ (minutes | int) ~ ' Min' if has_train else '--' }}"
+  color: >-
+    {% if not has_train %}{{ c_none }}
+    {% elif minutes | int <= red_max | int %}{{ c_red }}
+    {% elif minutes | int <= yellow_max | int %}{{ c_yellow }}
+    {% elif minutes | int >= green_min | int %}{{ c_green }}
+    {% else %}{{ c_neutral }}{% endif %}
+
+actions:
+  - action: !input rest_command
+    data:
+      url: "{{ url }}"
+      text: "{{ text }}"
+      color: "{{ color | trim }}"

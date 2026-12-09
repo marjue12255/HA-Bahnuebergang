@@ -1,0 +1,102 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DB API Marketplace",
+        "description": "Client ID and API key (client secret) of your DB API Marketplace application. It must be subscribed to **OpenBoards**, and to **OpenStation** for the station search.",
+        "data": {
+          "client_id": "Client ID",
+          "api_key": "API key"
+        }
+      },
+      "station_a": {
+        "title": "Station A",
+        "description": "Station on one side of the level crossing. Search by name or enter the EVA number.",
+        "data": {
+          "search": "Name or EVA number"
+        }
+      },
+      "pick_a": {
+        "title": "Select station A",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "station_b": {
+        "title": "Station B",
+        "description": "Station on the other side of the level crossing. Search by name or enter the EVA number.",
+        "data": {
+          "search": "Name or EVA number"
+        }
+      },
+      "pick_b": {
+        "title": "Select station B",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "details": {
+        "title": "Crossing location",
+        "description": "Distance from the crossing to {a} (A) and {b} (B).",
+        "data": {
+          "km_a": "Distance to A",
+          "km_b": "Distance to B",
+          "title": "Name"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renew credentials",
+        "description": "The DB API rejected the credentials.",
+        "data": {
+          "client_id": "Client ID",
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Credentials rejected. Is the application subscribed to OpenBoards?",
+      "openstation_auth": "Station search rejected. Subscribe to OpenStation or enter the EVA number directly.",
+      "cannot_connect": "Cannot reach the DB API.",
+      "no_results": "No station found."
+    },
+    "abort": {
+      "already_configured": "This level crossing is already configured.",
+      "same_station": "Station A and B must differ.",
+      "reauth_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "km_a": "Distance to A",
+          "km_b": "Distance to B",
+          "scan_interval": "Polling interval",
+          "horizon": "Look-ahead"
+        },
+        "data_description": {
+          "scan_interval": "Minutes between API polls (4 requests each). The countdown updates independently.",
+          "horizon": "How far ahead to look for trains."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_crossing": {
+        "name": "Next crossing"
+      },
+      "minutes": {
+        "name": "Minutes until crossing"
+      },
+      "status": {
+        "name": "Crossing status",
+        "state": {
+          "P": "Planned",
+          "K": "Corrected"
+        }
+      }
+    }
+  }
+}

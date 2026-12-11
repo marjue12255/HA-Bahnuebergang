@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import xml.etree.ElementTree as ET
 from datetime import datetime
 
 import aiohttp
@@ -58,6 +59,10 @@ class DbApi:
                 data = await resp.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError) as err:
             raise ApiError(f"OpenBoards {endpoint}: {err}") from err
+        except ValueError as err:  # kein gültiges JSON
+            raise ApiError(f"OpenBoards {endpoint}: ungültige Antwort: {err}") from err
+        if not isinstance(data, dict):
+            raise ApiError(f"OpenBoards {endpoint}: ungültige Antwort: {type(data).__name__}")
         trunc = bool((data.get("meta") or {}).get("truncatedTransportTypes"))
         return data.get(endpoint) or [], trunc
 
@@ -77,7 +82,11 @@ class DbApi:
         out: dict[str, Stop] = {}
         t = start
         while t < end:
-            out.update(parse_board(await self._fetch(endpoint, eva, t, min(t + WINDOW, end))))
+            entries = await self._fetch(endpoint, eva, t, min(t + WINDOW, end))
+            try:
+                out.update(parse_board(entries))
+            except (AttributeError, TypeError, ValueError) as err:  # unerwartete Struktur
+                raise ApiError(f"OpenBoards {endpoint}: ungültige Antwort: {err}") from err
             t += WINDOW
         return out
 
@@ -96,4 +105,7 @@ class DbApi:
                 data = await resp.read()
         except (aiohttp.ClientError, TimeoutError) as err:
             raise ApiError(f"OpenStation: {err}") from err
-        return parse_netex_stations(data)
+        try:
+            return parse_netex_stations(data)
+        except ET.ParseError as err:
+            raise ApiError(f"OpenStation: ungültige Antwort: {err}") from err

@@ -2,7 +2,8 @@ blueprint:
   name: Bahnübergang → AWTRIX Countdown
   description: >-
     Zeigt die Minuten bis zur nächsten Zugdurchfahrt auf einer Ulanzi-/AWTRIX-Uhr
-    (Custom App per HTTP PUT). Farbe je nach Restzeit, "--" wenn kein Zug im Suchzeitraum.
+    (Custom App per HTTP PUT). Farbe je nach Restzeit, "--" wenn kein Zug im Suchzeitraum,
+    "?" wenn keine Daten verfügbar sind (z.B. DB-API nicht erreichbar).
 
 
     Voraussetzung: ein rest_command in der configuration.yaml (siehe README):
@@ -38,42 +39,71 @@ blueprint:
       default: rest_command.awtrix_push
       selector:
         text:
-    red_max:
-      name: Rot bis einschließlich
-      default: 5
-      selector:
-        number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
-    yellow_max:
-      name: Gelb bis einschließlich
-      default: 10
-      selector:
-        number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
-    green_min:
-      name: Grün ab
-      description: Zwischen "Gelb bis" und "Grün ab" wird die neutrale Farbe verwendet.
-      default: 16
-      selector:
-        number: {min: 0, max: 240, unit_of_measurement: min, mode: box}
-    color_red:
-      name: Farbe rot
-      default: "#FF0000"
-      selector: {text: {}}
-    color_yellow:
-      name: Farbe gelb
-      default: "#FFFF00"
-      selector: {text: {}}
-    color_neutral:
-      name: Farbe neutral
-      default: "#FFFFFF"
-      selector: {text: {}}
-    color_green:
-      name: Farbe grün
-      default: "#00FF00"
-      selector: {text: {}}
-    color_none:
-      name: Farbe "kein Zug"
-      default: "#808080"
-      selector: {text: {}}
+    # Die Schlüssel red_max, color_red usw. bleiben aus Kompatibilität zu bestehenden Automationen.
+    range_1:
+      name: "Zeitabschnitt 1: Zug kommt gleich"
+      icon: mdi:numeric-1-circle
+      description: Von 0 Minuten bis einschließlich der angegebenen Restzeit.
+      input:
+        red_max:
+          name: Bis einschließlich
+          default: 5
+          selector:
+            number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
+        color_red:
+          name: Farbe
+          default: "#FF0000"
+          selector: {text: {}}
+    range_2:
+      name: "Zeitabschnitt 2: Zug kommt bald"
+      icon: mdi:numeric-2-circle
+      description: Vom Ende von Abschnitt 1 bis einschließlich der angegebenen Restzeit.
+      input:
+        yellow_max:
+          name: Bis einschließlich
+          default: 10
+          selector:
+            number: {min: 0, max: 120, unit_of_measurement: min, mode: box}
+        color_yellow:
+          name: Farbe
+          default: "#FFFF00"
+          selector: {text: {}}
+    range_3:
+      name: "Zeitabschnitt 3: noch etwas Zeit"
+      icon: mdi:numeric-3-circle
+      description: Zwischen dem Ende von Abschnitt 2 und dem Beginn von Abschnitt 4.
+      input:
+        color_neutral:
+          name: Farbe
+          default: "#FFFFFF"
+          selector: {text: {}}
+    range_4:
+      name: "Zeitabschnitt 4: noch viel Zeit"
+      icon: mdi:numeric-4-circle
+      description: Ab der angegebenen Restzeit.
+      input:
+        green_min:
+          name: Ab
+          default: 16
+          selector:
+            number: {min: 0, max: 240, unit_of_measurement: min, mode: box}
+        color_green:
+          name: Farbe
+          default: "#00FF00"
+          selector: {text: {}}
+    range_none:
+      name: Keine Restzeit
+      icon: mdi:train-variant
+      description: Farben, wenn es keine Minuten anzuzeigen gibt.
+      input:
+        color_none:
+          name: 'Farbe bei "--" (kein Zug im Suchzeitraum)'
+          default: "#808080"
+          selector: {text: {}}
+        color_error:
+          name: 'Farbe bei "?" (keine Daten, z.B. DB-API nicht erreichbar)'
+          default: "#FF00FF"
+          selector: {text: {}}
 
 mode: queued
 max: 2
@@ -98,11 +128,15 @@ variables:
   c_neutral: !input color_neutral
   c_green: !input color_green
   c_none: !input color_none
+  c_error: !input color_error
   minutes: "{{ states(sensor) }}"
   has_train: "{{ minutes | is_number }}"
-  text: "{{ (minutes | int) ~ ' Min' if has_train else '--' }}"
+  # unknown = kein Zug im Suchzeitraum; unavailable/fehlend = keine Daten
+  no_data: "{{ not has_train and minutes != 'unknown' }}"
+  text: "{{ '?' if no_data else (minutes | int) ~ ' Min' if has_train else '--' }}"
   color: >-
-    {% if not has_train %}{{ c_none }}
+    {% if no_data %}{{ c_error }}
+    {% elif not has_train %}{{ c_none }}
     {% elif minutes | int <= red_max | int %}{{ c_red }}
     {% elif minutes | int <= yellow_max | int %}{{ c_yellow }}
     {% elif minutes | int >= green_min | int %}{{ c_green }}

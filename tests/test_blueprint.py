@@ -27,6 +27,8 @@ async def automation(hass, aioclient_mock):
         "input": {"minutes_sensor": SENSOR, "awtrix_url": URL}}}})
     await hass.async_block_till_done()
     yield aioclient_mock
+    # beendet den 5-Minuten-Timer des Blueprints
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
     shutil.rmtree(hass.config.path("blueprints"), ignore_errors=True)
 
 
@@ -39,7 +41,8 @@ async def automation(hass, aioclient_mock):
     ("6", "6 Min", "#FFFF00"),
     ("5", "5 Min", "#FF0000"),
     ("0", "0 Min", "#FF0000"),
-    ("unavailable", "--", "#808080"),
+    ("unknown", "--", "#808080"),
+    ("unavailable", "?", "#FF00FF"),
 ])
 async def test_push(hass, automation, state, text, color):
     hass.states.async_set(SENSOR, "99" if state == "unavailable" else "unavailable")

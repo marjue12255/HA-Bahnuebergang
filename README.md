@@ -69,8 +69,18 @@ Free-Plans liegt bei 10 Requests/s.
 3. Automation aus dem Blueprint erstellen: Minuten-Sensor und AWTRIX-URL
    (z. B. `http://192.168.20.22/api/v1/apps/pushed/train1`) auswählen.
 
-Farben (alle anpassbar): ≤ 5 min rot, ≤ 10 min gelb, 11–15 min weiß, ≥ 16 min grün,
-kein Zug im Suchzeitraum: graues `--`. Gesendet wird bei jeder Änderung, beim HA-Start und
+Jedem Zeitabschnitt ist eine Farbe zugeordnet; Grenzen und Farben sind in der Automation anpassbar:
+
+| Restzeit | Standardfarbe |
+|---|---|
+| Abschnitt 1: bis 5 min | Rot `#FF0000` |
+| Abschnitt 2: 6–10 min | Gelb `#FFFF00` |
+| Abschnitt 3: 11–15 min | Weiß `#FFFFFF` |
+| Abschnitt 4: ab 16 min | Grün `#00FF00` |
+| `--` kein Zug im Suchzeitraum | Grau `#808080` |
+| `?` keine Daten (z. B. DB-API nicht erreichbar) | Magenta `#FF00FF` |
+
+Gesendet wird bei jeder Änderung, beim HA-Start und
 zusätzlich alle 5 Minuten (falls die Uhr neu gestartet wurde).
 
 ## Kommandozeile
